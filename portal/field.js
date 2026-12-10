@@ -26,7 +26,24 @@ export async function showField(main, actor, signal) {
   const content = node('div');
   const feedback = node('div',{ 'aria-live':'polite' });
   const refresh = action('读取当前日巡');
-  const shell = node('div',{ class:'patrol' }, title,version,feedback,content,
+  const publicSlot = node('div');
+  const publicToggle = action('公开摘要复核与撤回');
+  const publicPanel = panel(node('h2',{},'农户公开摘要'), publicToggle, publicSlot);
+  publicToggle.addEventListener('click', async () => {
+    publicToggle.disabled = true;
+    try {
+      const mod = await import('./public-review.js');
+      if (signal.aborted) return;
+      publicToggle.hidden = true;
+      await mod.mountPublicReview(publicSlot, actor, signal);
+    } catch (error) {
+      if (!signal.aborted) {
+        publicSlot.replaceChildren(notice(error.message, true));
+        publicToggle.disabled = false;
+      }
+    }
+  });
+  const shell = node('div',{ class:'patrol' }, title,version,feedback,content,publicPanel,
     node('div',{ class:'actions' },refresh,jump('本岗巡查日历','/calendar?actor='+actor),jump('换巡查岗','/')));
   main.replaceChildren(shell);
   let tag;

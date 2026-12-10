@@ -6,11 +6,13 @@ import { pathToFileURL } from 'node:url';
 import { calendar, dayDetails } from '../inspection/calendar.js';
 import { exportCalendar } from '../inspection/workload-export.js';
 import { maintenance } from '../inspection/maintenance.js';
+import { publicReader, publicReview } from '../inspection/public.js';
 import { Denied, need } from './rules.js';
 import { openBook } from './storage.js';
 import { caseDetails, catalogs, download, events, fieldHistory, manifest, patrol, town } from './views.js';
 
-const front = /^\/(?:field\/[AB]1|town|audit|case|coordination|calendar)?$/;
+const front = /^\/(?:field\/[AB]1|town|audit|case|coordination|calendar|public(?:\/[A-Za-z0-9_-]+)?|p\/[A-Za-z0-9_-]+)?$/;
+const publicPage = /^\/(?:public(?:\/[A-Za-z0-9_-]+)?|p\/[A-Za-z0-9_-]+)$/;
 const script = /^\/chunks\/[a-zA-Z0-9_-]+\.js$/;
 
 function send(res, data, status = 200, type = 'application/json', extra = {}) {
@@ -50,11 +52,28 @@ function fieldResponse(state, req, res, id, day) {
   }
   return send(res, data, 200, 'application/json', { ETag: tag, 'Cache-Control': 'no-cache' });
 }
+function publicResponse(state, req, res, id) {
+  // 读者响应只来自 publicReader 的白名单视图，不含任何经办原据字段。
+  const data = publicReader(state, id);
+  const tag = '"public-' + data.id + '-' + data.status + '-' + data.version + '"';
+  if (req.headers['if-none-match'] === tag) {
+    res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' });
+    return res.end();
+  }
+  return send(res, data, 200, 'application/json', { ETag: tag, 'Cache-Control': 'no-cache' });
+}
 function query(book, req, res, path, params) {
   const state = book.current();
   const id = params.get('id');
   const field = /^\/api\/field\/([AB]1)$/.exec(path);
   if (field) return fieldResponse(state, req, res, field[1], number(params, 'day'));
+  const publicPath = /^\/api\/public(?:-summary)?\/([A-Za-z0-9_-]+)$/.exec(path);
+  if (path === '/api/public' || path === '/api/public-summary' || publicPath) {
+    return publicResponse(state, req, res, id ?? publicPath?.[1]);
+  }
+  if (path === '/api/public-review' || path === '/api/publications') {
+    return send(res, publicReview(state, params.get('actor')));
+  }
   if (path === '/api/calendar' || path === '/api/calendar-day' || path === '/api/calendar.csv') {
     const options = { actor:params.get('actor'),reach:params.get('reach'),day:number(params,'day'),
       month:number(params,'month'),version:number(params,'version') };
@@ -90,6 +109,9 @@ async function route(book, folder, req, res) {
   if (script.test(pathname)) return send(res, await readFile(join(folder, pathname)), 200, 'text/javascript',
     { 'Cache-Control': 'public, max-age=31536000, immutable' });
   if (pathname === '/field.css') return send(res, await readFile(join(folder,'field.css')), 200, 'text/css');
+  if (publicPage.test(pathname)) {
+    return send(res, await readFile(join(folder,'public.html')), 200, 'text/html');
+  }
   need(front.test(pathname), 'path', '未找到养护工作页', 404);
   return send(res, await readFile(join(folder,'index.html')), 200, 'text/html');
 }

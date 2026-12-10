@@ -2,10 +2,12 @@ import { clocks, holders, indexed, issues, journalLabels } from '../inspection/n
 import { keyFor, restrictions } from '../inspection/status.js';
 import { closeBook, decision } from '../inspection/quarter.js';
 import { draw } from '../inspection/audit.js';
+import { publishPublic, revisePublic, withdrawPublic } from '../inspection/public.js';
 import { count, member, memo, need, requireVersion } from './rules.js';
 
 export function blank() {
-  return { revision: 0, day: 0, nextCase: 1, nextSample: 1, observations: {}, cases: {}, samples: {}, inspections: {}, events: [] };
+  return { revision: 0, day: 0, nextCase: 1, nextSample: 1, nextPublic: 1,
+    observations: {}, cases: {}, samples: {}, inspections: {}, publics: {}, events: [] };
 }
 function authorization(actor, expected) {
   need(actor === expected, 'scope', '该岗位不能办理此动作', 403);
@@ -104,7 +106,17 @@ function sample(state, raw) {
   return { sample: manifest.id, checksum: manifest.checksum, spots: manifest.sample.length };
 }
 
-const commands = { observe, assign, repair, verify, sample, check:decision, end:closeBook };
+// 公开摘要的复核发布、原链接撤换与撤回。主用动词与既有动作同风格；
+// 别名保留给不同入口（公开复核台/外部办理脚本）调用。
+const commands = { observe, assign, repair, verify, sample, check:decision, end:closeBook,
+  publish: publishPublic, revise: revisePublic, withdraw: withdrawPublic,
+  'public-publish': publishPublic, 'public-revise': revisePublic, 'public-withdraw': withdrawPublic,
+  'public': (state, raw) => {
+    if (raw.op === 'revise') return revisePublic(state, raw);
+    if (raw.op === 'withdraw') return withdrawPublic(state, raw);
+    return publishPublic(state, raw);
+  },
+  replace: revisePublic, retract: withdrawPublic };
 
 export function apply(input, raw) {
   requireVersion(raw, input);

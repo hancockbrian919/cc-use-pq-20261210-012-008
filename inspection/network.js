@@ -31,6 +31,9 @@ export const clocks = {
 };
 export const journalLabels = {
   observe: '登记巡查', assign: '安排维修', repair: '提交实修', verify: '现场复验', sample: '冻结抽查', check:'登记抽查核验', end:'抽查结案',
+  publish: '复核公开摘要', revise: '撤换公开摘要', withdraw: '撤回公开摘要',
+  'public-publish': '复核公开摘要', 'public-revise': '撤换公开摘要', 'public-withdraw': '撤回公开摘要',
+  public: '办理公开摘要', replace: '撤换公开摘要', retract: '撤回公开摘要',
 };
 
 export function chain(id) {

@@ -1,0 +1,192 @@
+{
+  "budgetBytes": 16384,
+  "origin": "http://127.0.0.1:35429",
+  "checks": {
+    "flawedApiOnlyPublic": [
+      "conclusion",
+      "conclusionLabel",
+      "day",
+      "facility",
+      "id",
+      "kind",
+      "publishedVersion",
+      "status",
+      "summary",
+      "title",
+      "updatedSeq",
+      "version",
+      "village"
+    ],
+    "offlineRecovery": "ok",
+    "ledger": {
+      "p001Timeline": [
+        {
+          "v": 1,
+          "kind": "publish",
+          "day": 0,
+          "seq": 3,
+          "note": "公开摘要首版误带原件说明"
+        },
+        {
+          "v": 2,
+          "kind": "revise",
+          "day": 0,
+          "seq": 4,
+          "note": "公开摘要改版：首版误含照片说明与现场原据，撤换为农户可读摘要。"
+        },
+        {
+          "kind": "withdraw",
+          "day": 0,
+          "seq": 5,
+          "reason": "复核撤回：误放原件的首版公开摘要不再对外展示。"
+        }
+      ],
+      "frozenEntries": [
+        {
+          "book": "S001",
+          "day": 0,
+          "revision": 2,
+          "checksum": "fc9c278aefd2f8ac791e4110bcbea755855f3204bdbe0c97a1b54cf58047d656",
+          "reach": "D01",
+          "name": "东埂主闸",
+          "village": "东埂",
+          "roles": [
+            "basis-case"
+          ],
+          "entry": "/audit?id=S001"
+        },
+        {
+          "book": "S001",
+          "day": 0,
+          "revision": 2,
+          "checksum": "fc9c278aefd2f8ac791e4110bcbea755855f3204bdbe0c97a1b54cf58047d656",
+          "reach": "D02",
+          "name": "北田斗渠",
+          "village": "东埂",
+          "roles": [
+            "basis-case"
+          ],
+          "entry": "/audit?id=S001"
+        }
+      ]
+    },
+    "deskErrors": [],
+    "frozenBookIntact": true,
+    "independence": "P001 withdrawn; P002 (new observation seq 6) approved at its own link"
+  },
+  "before": {
+    "ms": 351,
+    "overflow": false,
+    "scriptBody": 5097,
+    "scriptWire": 5397,
+    "scriptValues": [
+      {
+        "path": "/chunks/public-e4af9f10.js",
+        "body": 5097,
+        "transfer": 5397,
+        "start": 83,
+        "end": 163
+      }
+    ],
+    "apiBody": 404,
+    "apiWire": 704,
+    "apiValues": [
+      {
+        "path": "/api/public",
+        "body": 404,
+        "transfer": 704,
+        "start": 178,
+        "end": 250
+      }
+    ],
+    "otherWire": 0,
+    "wireScriptPlusApi": 6101,
+    "errors": []
+  },
+  "after": {
+    "ms": 304,
+    "overflow": false,
+    "scriptBody": 5097,
+    "scriptWire": 5397,
+    "scriptValues": [
+      {
+        "path": "/chunks/public-e4af9f10.js",
+        "body": 5097,
+        "transfer": 5397,
+        "start": 81,
+        "end": 162
+      }
+    ],
+    "apiBody": 388,
+    "apiWire": 688,
+    "apiValues": [
+      {
+        "path": "/api/public",
+        "body": 388,
+        "transfer": 688,
+        "start": 167,
+        "end": 237
+      }
+    ],
+    "otherWire": 0,
+    "wireScriptPlusApi": 6085,
+    "allResourceWire": 6085,
+    "errors": []
+  },
+  "p001WithdrawnVisit": {
+    "ms": 286,
+    "overflow": false,
+    "scriptBody": 5097,
+    "scriptWire": 5397,
+    "scriptValues": [
+      {
+        "path": "/chunks/public-e4af9f10.js",
+        "body": 5097,
+        "transfer": 5397,
+        "start": 79,
+        "end": 162
+      }
+    ],
+    "apiBody": 223,
+    "apiWire": 523,
+    "apiValues": [
+      {
+        "path": "/api/public",
+        "body": 223,
+        "transfer": 523,
+        "start": 165,
+        "end": 233
+      }
+    ],
+    "otherWire": 0
+  },
+  "p002Visit": {
+    "ms": 285,
+    "overflow": false,
+    "scriptBody": 5097,
+    "scriptWire": 5397,
+    "scriptValues": [
+      {
+        "path": "/chunks/public-e4af9f10.js",
+        "body": 5097,
+        "transfer": 5397,
+        "start": 78,
+        "end": 159
+      }
+    ],
+    "apiBody": 362,
+    "apiWire": 662,
+    "apiValues": [
+      {
+        "path": "/api/public",
+        "body": 362,
+        "transfer": 662,
+        "start": 164,
+        "end": 233
+      }
+    ],
+    "otherWire": 0,
+    "wireScriptPlusApi": 6059
+  },
+  "result": "pass"
+}
